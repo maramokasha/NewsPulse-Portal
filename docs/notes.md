@@ -52,3 +52,18 @@ The size did not change. This application has no real build step (no Composer or
 - The first `git push` of the CI workflow failed with `Could not resolve host: github.com`. It was a temporary network problem, the commit was safe locally, and a retry worked. This confirmed the lesson that network errors and configuration errors must be told apart.
 - Opening a new terminal starts in the home folder, not in the project folder, so Git reported `not a git repository`. Always `cd` into the project first.
 - Feature work was done on a separate branch and merged through a Pull Request, which keeps `main` stable.
+
+- ---
+
+# Assignment #3 – VPS Deployment Notes
+## Challenges and solutions
+
+1. **Choosing a VPS provider.** The recommended provider (Claw Cloud) is no longer offering VPS services, and AWS required a bank card for account verification, which I don't have. I used the iximiuz Labs Docker Playground instead: it's free, needs no card, and gives a real Linux VM with Git and Docker pre-installed.
+
+2. **Limited session time.** The free plan gives about one hour per day and the environment is temporary. I prepared all commands beforehand and took screenshots right after each step.
+
+3. **Lost connection after `docker compose up`.** The terminal printed "Connection closed by server" right after the build. I reconnected and ran `docker compose ps`; both containers were still `Up (healthy)`, so the deployment had succeeded.
+
+4. **Public URL showed `upstream connect error`.** The app worked locally (`curl http://localhost:8080/health.php` returned 200 OK), so the problem was the port exposure settings. The port was exposed with Access = private and HTTPS = Yes, but Apache serves plain HTTP. Fix: set Access to public and HTTPS to No. After that the public URL opened the login page.
+
+5. **`curl https://docker-01:8080` failed with "wrong version number".** I was using HTTPS against a plain HTTP service. Using `http://` fixed it.
