@@ -129,4 +129,50 @@ The `make` command is optional; every target is a short alias for a `docker comp
 ## Attribution
 This is an original university coursework project by Maram Okasha. It was first developed as `assignment4/news_system` in the repository `maramokasha/NewsPulse-API` and is containerized and published here as a standalone project. No third-party open-source application code is included. Bootstrap and Font Awesome are loaded from public CDNs under their own licenses.
 
+## Production URL
+
+- **Live URL:** https://6b205d9abc65df0502a5bb2a-db96c7.node-eu-d241.iximiuz.com
+- **Health check:** https://6b205d9abc65df0502a5bb2a-db96c7.node-eu-d241.iximiuz.com/health.php
+- **Environment:** Ubuntu Linux VM on the iximiuz Labs Docker Playground (4 vCPU, ~10 GB RAM, Docker pre-installed). Note: this is a temporary cloud playground, so the URL is only valid while the session is running.
+
+## Deploying on a VPS (Ubuntu)
+
+### 1. Requirements
+- An Ubuntu VPS with a public IP (or a cloud playground with port exposure)
+- Port `8080` reachable from the internet (firewall / security group / port exposure)
+
+### 2. Install Git and Docker
+```bash
+git --version || sudo apt-get update && sudo apt-get install -y git
+docker --version || curl -fsSL https://get.docker.com | sudo sh
+docker compose version
+```
+
+### 3. Clone the repository
+```bash
+git clone https://github.com/maramokasha/NewsPulse-Portal.git
+cd NewsPulse-Portal
+```
+
+### 4. Create the `.env` file (random passwords, never committed)
+```bash
+umask 077
+printf 'DB_NAME=news_system\nDB_USER=newspulse\nDB_PASS=%s\nDB_ROOT_PASS=%s\n' \
+  "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" > .env
+```
+
+### 5. Build and run the containers
+```bash
+docker compose up --build -d
+docker compose ps
+```
+Both `newspulse-db` and `newspulse-web` should show `Up (healthy)`.
+
+### 6. Verify
+```bash
+curl -i http://localhost:8080/health.php
+# {"status":"ok","database":"up"}
+```
+Then open `http://<SERVER-IP>:8080` in a browser (or the exposed public URL). You should see the login page.
+
 
